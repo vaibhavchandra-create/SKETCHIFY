@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+
+
+SKETCHIFY - Portfolio by Vaibhav Chandra
+
+
+
+$0
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKETCHIFY | Art by Vaibhav Chandra</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel (Dramatic Display) & Plus Jakarta Sans (Clean Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A0B',
+            charcoal: '#141416',
+            graphite: '#1E1E22',
+            offwhite: '#F4F1EA',
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#E8C868',
+              dark: '#A6831E'
+            }
+          },
+          fontFamily: {
+            serif: ['Cinzel', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base Styles & Subtle Grain Texture */
+    body {
+      background-color: #0A0A0B;
+      color: #F4F1EA;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2C2C32;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4AF37;
+    }
+
+    /* Intro Splash Animations */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: #0A0A0B;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.9s cubic-bezier(0.77, 0, 0.175, 1), visibility 0.9s ease;
+    }
+    #intro-overlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .sketch-path {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawStroke 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .sketch-fade {
+      opacity: 0;
+      animation: fadeInUp 0.6s ease 0.55s forwards;
+    }
+
+    @keyframes drawStroke {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Cinematic Background Float */
+    .bg-sketch-float {
+      animation: slowFloat 14s ease-in-out infinite alternate;
+    }
+    @keyframes slowFloat {
+      0% { transform: translateY(0px) rotate(-1deg); }
+      100% { transform: translateY(-14px) rotate(1deg); }
+    }
+
+    /* Button Shimmer Effect */
+    .btn-gold {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.35s ease;
+    }
+    .btn-gold::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      transition: left 0.6s ease;
+    }
+    .btn-gold:hover::before {
+      left: 100%;
+    }
+
+    /* Reveal Animation on Scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Paper Card Hover */
+    .art-card {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+    }
+    .art-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(212, 175, 55, 0.55);
+    }
+    .art-card:hover .art-img {
+      transform: scale(1.06);
+    }
+    .art-img {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Lightbox Modal Transition */
+    #lightbox {
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #lightbox.hidden-modal {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-obsidian">
+
+  <!-- ==================== 1. CINEMATIC INTRO SPLASH ==================== -->
+  <div id="intro-overlay" aria-label="Sketchify Intro">
+    <div class="relative flex flex-col items-center">
+      <!-- Custom Pencil-Inspired "S" SVG Logo -->
+      <svg width="130" height="130" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-4">
+        <!-- Decorative Outer Ring -->
+        <circle cx="60" cy="60" r="52" stroke="#D4AF37" stroke-width="0.75" stroke-opacity="0.35" stroke-dasharray="4 4" />
+        <!-- Pencil-inspired S Stroke -->
+        <path class="sketch-path" d="M84 30 C76 18, 42 18, 36 34 C30 50, 88 50, 84 74 C80 96, 40 96, 32 82" stroke="#F4F1EA" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Golden Pencil Tip Accent at bottom of S -->
+        <path class="sketch-fade" d="M32 82 L22 92 L36 88 Z" fill="#D4AF37" />
+        <!-- Graphite Tip Point -->
+        <path class="sketch-fade" d="M22 92 L25 89 L26.5 90.5 Z" fill="#F4F1EA" />
+        <!-- Diagonal Sketch Line -->
+        <line x1="20" y1="100" x2="100" y2="20" stroke="#D4AF37" stroke-width="0.8" stroke-opacity="0.45" class="sketch-fade" />
+      </svg>
+
+      <!-- Brand Title -->
+      <h1 class="sketch-fade font-serif text-3xl sm:text-4xl tracking-[0.35em] text-offwhite font-bold">
+        SKETCHIFY
+      </h1>
+      <p class="sketch-fade text-[11px] uppercase tracking-[0.45em] text-gold mt-2">
+        By Vaibhav Chandra
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== 2. NAVIGATION BAR ==================== -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-obsidian/70 backdrop-blur-md border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#home" class="flex items-center gap-3 group">
+        <svg width="36" height="36" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform duration-300 group-hover:scale-105">
+          <path d="M84 30 C76 18, 42 18, 36 34 C30 50, 88 50, 84 74 C80 96, 40 96, 32 82" stroke="#F4F1EA" stroke-width="7" stroke-linecap="round" />
+          <path d="M32 82 L20 94 L38 89 Z" fill="#D4AF37" />
+        </svg>
+        <div class="flex flex-col">
+          <span class="font-serif text-lg sm:text-xl tracking-[0.25em] font-bold text-offwhite leading-none">SKETCHIFY</span>
+          <span class="text-[9px] tracking-[0.3em] uppercase text-gold mt-1">Fine Graphite Art</span>
+        </div>
+      </a>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden md:flex items-center gap-8 text-sm tracking-wider uppercase text-offwhite/80">
+        <a href="#home" class="hover:text-gold transition-colors">Home</a>
+        <a href="#gallery" class="hover:text-gold transition-colors">Gallery</a>
+        <a href="#about" class="hover:text-gold transition-colors">Artist</a>
+        <a href="#request" class="hover:text-gold transition-colors">Commission</a>
+        <a href="#contact" class="hover:text-gold transition-colors">Contact</a>
+      </nav>
+
+      <!-- Desktop CTA -->
+      <a href="#request" class="hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold text-obsidian text-xs font-semibold uppercase tracking-widest hover:bg-gold-light transition-all btn-gold">
+        Request Sketch
+      </a>
+
+      <!-- Mobile Hamburger -->
+      <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-lg text-offwhite hover:text-gold focus:outline-none">
+        <svg id="menu-icon-open" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg id="menu-icon-close" class="w-7 h-7 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="md:hidden hidden bg-charcoal/95 backdrop-blur-lg border-b border-white/10">
+      <nav class="flex flex-col px-6 py-6 space-y-4 text-sm uppercase tracking-widest text-offwhite/90">
+        <a href="#home" class="mobile-link py-2 border-b border-white/5 hover:text-gold">Home</a>
+        <a href="#gallery" class="mobile-link py-2 border-b border-white/5 hover:text-gold">Gallery</a>
+        <a href="#about" class="mobile-link py-2 border-b border-white/5 hover:text-gold">About Vaibhav</a>
+        <a href="#request" class="mobile-link py-2 border-b border-white/5 hover:text-gold">Request a Sketch</a>
+        <a href="#contact" class="mobile-link py-2 hover:text-gold">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 3. HERO SECTION ==================== -->
+  <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden bg-obsidian">
+    <!-- Artistic Pencil Sketch Background Overlay -->
+    <div class="absolute inset-0 pointer-events-none opacity-25">
+      <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1800&q=80"
+           alt="Pencil Sketch Background"
+           class="w-full h-full object-cover grayscale contrast-125 bg-sketch-float"
+           onerror="this.style.display='none'">
+      <div class="absolute inset-0 bg-gradient-to-b from-obsidian via-obsidian/75 to-obsidian"></div>
+    </div>
+
+    <!-- Subtle Decorative Gold Lines -->
+    <div class="absolute top-28 left-8 w-24 h-24 border-l border-t border-gold/25 hidden sm:block"></div>
+    <div class="absolute bottom-16 right-8 w-24 h-24 border-r border-b border-gold/25 hidden sm:block"></div>
+
+    <!-- Hero Content -->
+    <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold/35 bg-charcoal/60 backdrop-blur-sm mb-8">
+        <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
+        <span class="text-[11px] uppercase tracking-[0.3em] text-gold font-medium">Custom Hand-Drawn Masterpieces</span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-wide text-offwhite leading-tight mb-6">
+        Where Graphite <br class="hidden sm:block" />
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-offwhite via-gold-light to-gold">Meets Soul</span>
+      </h1>
+
+      <p class="max-w-2xl mx-auto text-offwhite/70 text-base sm:text-lg font-light leading-relaxed mb-10">
+        Hyper-detailed pencil &amp; charcoal sketches crafted with precision by <strong class="text-offwhite font-medium">Vaibhav Chandra</strong>. Bringing Anime, Nature, Supercars, Architecture, and Custom Concepts to life on paper.
+      </p>
+
+      <!-- Animated Hero Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#gallery" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gold text-obsidian font-semibold text-xs sm:text-sm uppercase tracking-[0.2em] hover:bg-gold-light shadow-lg shadow-gold/15 btn-gold">
+          Explore Gallery
+        </a>
+        <a href="#request" class="w-full sm:w-auto px-8 py-4 rounded-full border border-offwhite/30 text-offwhite font-medium text-xs sm:text-sm uppercase tracking-[0.2em] hover:border-gold hover:text-gold transition-all">
+          Request a Sketch
+        </a>
+      </div>
+
+      <!-- Scroll Indicator -->
+      <div class="mt-16 flex flex-col items-center gap-2 opacity-60">
+        <span class="text-[10px] uppercase tracking-[0.35em]">Scroll</span>
+        <div class="w-px h-10 bg-gradient-to-b from-gold to-transparent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. ARTWORK GALLERY ==================== -->
+  <section id="gallery" class="py-24 bg-charcoal border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <p class="text-xs uppercase tracking-[0.35em] text-gold mb-3">Selected Works</p>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold text-offwhite mb-4">The Gallery</h2>
+        <p class="text-offwhite/65 text-sm sm:text-base font-light">
+          Filter through curated pencil &amp; charcoal studies. Click any artwork for a full-screen preview.
+        </p>
+      </div>
+
+      <!-- Category Filters -->
+      <div id="filter-buttons" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12 reveal">
+        <button data-filter="all" class="filter-btn active px-5 py-2.5 rounded-full text-xs uppercase tracking-widest font-medium border border-gold bg-gold text-obsidian transition-all">All</button>
+        <button data-filter="Anime" class="filter-btn px-5 py-2.5 rounded-full text-xs uppercase tracking-widest font-medium border border-white/15 bg-graphite text-offwhite/80 hover:border-gold hover:text-gold transition-all">Anime</button>
+        <button data-filter="Nature" class="filter-btn px-5 py-2.5 rounded-full text-xs uppercase tracking-widest font-medium border border-white/15 bg-graphite text-offwhite/80 hover:border-gold hover:text-gold transition-all">Nature</button>
+        <button data-filter="Cars" class="filter-btn px-5 py-2.5 rounded-full text-xs uppercase tracking-widest font-medium border border-white/15 bg-graphite text-offwhite/80 hover:border-gold hover:text-gold transition-all">Cars</button>
+        <button data-filter="Architecture" class="filter-btn px-5 py-2.5 rounded-full text-xs uppercase tracking-widest font-medium border border-white/15 bg-graphite text-offwhite/80 hover:border-gold hover:text-gold transition-all">Architecture</button>
+        <button data-filter="Objects" class="filter-btn px-5 py-2.5 rounded-full text-xs uppercase tracking-widest font-medium border border-white/15 bg-graphite text-offwhite/80 hover:border-gold hover:text-gold transition-all">Objects</button>
+        <button data-filter="Custom Concepts" class="filter-btn px-5 py-2.5 rounded-full text-xs uppercase tracking-widest font-medium border border-white/15 bg-graphite text-offwhite/80 hover:border-gold hover:text-gold transition-all">Custom Concepts</button>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Populated dynamically by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. ABOUT ARTIST (VAIBHAV CHANDRA) ==================== -->
+  <section id="about" class="py-24 bg-obsidian border-t border-white/5">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Artist Visual Frame -->
+        <div class="lg:col-span-5 reveal">
+          <div class="relative rounded-2xl overflow-hidden border border-gold/30 bg-charcoal p-2">
+            <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=900&q=80"
+                 alt="Vaibhav Chandra - Artist at work"
+                 class="w-full h-[420px] object-cover rounded-xl grayscale contrast-110"
+                 onerror="this.src='https://placehold.co/600x700/141416/D4AF37?text=Vaibhav+Chandra'">
+            <div class="absolute bottom-5 left-5 right-5 bg-obsidian/85 backdrop-blur-md border border-gold/25 rounded-xl p-4">
+              <p class="font-serif text-lg text-offwhite tracking-wide">Vaibhav Chandra</p>
+              <p class="text-[11px] uppercase tracking-[0.25em] text-gold">Founder &amp; Lead Sketch Artist</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Artist Story -->
+        <div class="lg:col-span-7 reveal">
+          <p class="text-xs uppercase tracking-[0.35em] text-gold mb-3">About the Artist</p>
+          <h2 class="font-serif text-3xl sm:text-5xl font-bold text-offwhite mb-6">
+            Crafting Timeless Art One Stroke at a Time
+          </h2>
+          <p class="text-offwhite/75 text-base leading-relaxed mb-5">
+            Hi, I’m <strong class="text-offwhite">Vaibhav Chandra</strong>, the artist behind <span class="text-gold font-medium">SKETCHIFY</span>. What started as a passion for shading lines on blank paper has grown into a dedicated studio focused on hyper-detailed graphite and charcoal artwork.
+          </p>
+          <p class="text-offwhite/70 text-base leading-relaxed mb-8">
+            Whether it’s capturing the fierce expression of an Anime character, the sleek curves of a dream car, timeless Architecture, or a deeply personal Custom Concept — every sketch is drawn 100% by hand using professional-grade Staedtler &amp; Faber-Castell pencils on archival paper.
+          </p>
+
+          <!-- Key Highlights -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10">
+            <div>
+              <p class="font-serif text-2xl sm:text-3xl text-gold font-bold">100%</p>
+              <p class="text-xs text-offwhite/60 uppercase tracking-wider mt-1">Hand-Drawn</p>
+            </div>
+            <div>
+              <p class="font-serif text-2xl sm:text-3xl text-gold font-bold">6+</p>
+              <p class="text-xs text-offwhite/60 uppercase tracking-wider mt-1">Art Styles</p>
+            </div>
+            <div>
+              <p class="font-serif text-2xl sm:text-3xl text-gold font-bold">Custom</p>
+              <p class="text-xs text-offwhite/60 uppercase tracking-wider mt-1">Worldwide Prep</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. REQUEST A SKETCH (WHATSAPP FORM) ==================== -->
+  <section id="request" class="py-24 bg-charcoal border-t border-white/5">
+    <div class="max-w-4xl mx-auto px-5 sm:px-8">
+      <div class="text-center mb-12 reveal">
+        <p class="text-xs uppercase tracking-[0.35em] text-gold mb-3">Commission Artwork</p>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold text-offwhite mb-4">Request a Sketch</h2>
+        <p class="text-offwhite/65 text-sm sm:text-base max-w-xl mx-auto font-light">
+          Fill in your sketch details below. Submitting will prepare a formatted message directly for WhatsApp so we can discuss your masterpiece.
+        </p>
+      </div>
+
+      <form id="sketch-form" class="bg-obsidian border border-white/10 rounded-2xl p-6 sm:p-10 shadow-2xl reveal">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+          <!-- Name -->
+          <div>
+            <label for="client-name" class="block text-xs uppercase tracking-widest text-offwhite/80 mb-2">Your Name *</label>
+            <input type="text" id="client-name" required placeholder="e.g., Rahul Sharma"
+                   class="w-full px-4 py-3.5 rounded-xl bg-charcoal border border-white/15 text-offwhite placeholder-white/30 focus:outline-none focus:border-gold transition-colors">
+          </div>
+
+          <!-- Phone / Email -->
+          <div>
+            <label for="client-contact" class="block text-xs uppercase tracking-widest text-offwhite/80 mb-2">Phone or Email *</label>
+            <input type="text" id="client-contact" required placeholder="e.g., +91 98765 43210"
+                   class="w-full px-4 py-3.5 rounded-xl bg-charcoal border border-white/15 text-offwhite placeholder-white/30 focus:outline-none focus:border-gold transition-colors">
+          </div>
+
+          <!-- Category -->
+          <div>
+            <label for="sketch-category" class="block text-xs uppercase tracking-widest text-offwhite/80 mb-2">Category *</label>
+            <select id="sketch-category" required
+                    class="w-full px-4 py-3.5 rounded-xl bg-charcoal border border-white/15 text-offwhite focus:outline-none focus:border-gold transition-colors">
+              <option value="Anime">Anime</option>
+              <option value="Nature">Nature</option>
+              <option value="Cars">Cars</option>
+              <option value="Architecture">Architecture</option>
+              <option value="Objects">Objects</option>
+              <option value="Custom Concepts">Custom Concepts</option>
+            </select>
+          </div>
+
+          <!-- Paper Size -->
+          <div>
+            <label for="paper-size" class="block text-xs uppercase tracking-widest text-offwhite/80 mb-2">Preferred Size</label>
+            <select id="paper-size"
+                    class="w-full px-4 py-3.5 rounded-xl bg-charcoal border border-white/15 text-offwhite focus:outline-none focus:border-gold transition-colors">
+              <option value="A4 (8.3 × 11.7 in)">A4 (8.3 × 11.7 in)</option>
+              <option value="A3 (11.7 × 16.5 in)">A3 (11.7 × 16.5 in)</option>
+              <option value="A2 (16.5 × 23.4 in)">A2 (16.5 × 23.4 in)</option>
+              <option value="Custom Size">Custom Size</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-6">
+          <label for="sketch-details" class="block text-xs uppercase tracking-widest text-offwhite/80 mb-2">Describe Your Sketch Idea *</label>
+          <textarea id="sketch-details" rows="4" required placeholder="Tell me about the reference photo, mood, shading style (graphite/charcoal), or any deadline..."
+                    class="w-full px-4 py-3.5 rounded-xl bg-charcoal border border-white/15 text-offwhite placeholder-white/30 focus:outline-none focus:border-gold transition-colors resize-none"></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="w-full py-4 rounded-xl bg-gold text-obsidian font-semibold text-sm uppercase tracking-[0.2em] hover:bg-gold-light transition-all flex items-center justify-center gap-3 btn-gold">
+          <!-- WhatsApp SVG Icon -->
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20.52 3.48A11.82 11.82 0 0012.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 005.72 1.46h.01c6.55 0 11.89-5.33 11.89-11.89 0-3.17-1.24-6.16-3.43-8.43zM12.06 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.75.98 1-3.66-.24-.37a9.88 9.88 0 01-1.51-5.27c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 012.9 7c0 5.46-4.44 9.91-9.9 9.91zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+          Prepare &amp; Send on WhatsApp
+        </button>
+
+        <!-- Confirmation Preview Box -->
+        <div id="form-feedback" class="hidden mt-5 p-4 rounded-xl bg-charcoal border border-gold/40 text-sm text-offwhite/90">
+          <p class="text-gold font-medium mb-1">✓ WhatsApp Message Prepared!</p>
+          <p class="text-xs text-offwhite/70">Opening WhatsApp chat... If it doesn't open automatically, make sure pop-ups are allowed.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 6.5. ARTIST & 5 YEARS EXPERIENCE HEAD-UP ==================== -->
+  <section id="experience" class="py-20 bg-obsidian border-t border-white/5">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8">
+      <div class="rounded-2xl bg-charcoal border border-gold/25 p-8 sm:p-12 reveal">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7">
+            <p class="text-xs uppercase tracking-[0.35em] text-gold mb-3">About the Artist &amp; Journey</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-offwhite mb-4">Vaibhav Chandra</h2>
+            <p class="text-offwhite/75 text-sm sm:text-base leading-relaxed mb-4">
+              With over <strong class="text-gold font-semibold">5 years of hands-on experience</strong> in graphite, charcoal, and conceptual sketching, Vaibhav Chandra has transformed thousands of blank sheets into expressive, collector-worthy artworks.
+            </p>
+            <p class="text-offwhite/65 text-sm leading-relaxed">
+              Every piece from <span class="text-offwhite font-medium">SKETCHIFY</span> blends classic fine-art shading techniques with modern composition—ensuring sharp realism, rich depth, and lasting quality.
+            </p>
+          </div>
+          <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+            <div class="rounded-xl bg-obsidian border border-white/10 p-5 text-center">
+              <p class="font-serif text-3xl sm:text-4xl text-gold font-bold">5+</p>
+              <p class="text-[11px] uppercase tracking-widest text-offwhite/70 mt-1">Years Experience</p>
+            </div>
+            <div class="rounded-xl bg-obsidian border border-white/10 p-5 text-center">
+              <p class="font-serif text-3xl sm:text-4xl text-gold font-bold">250+</p>
+              <p class="text-[11px] uppercase tracking-widest text-offwhite/70 mt-1">Sketches Created</p>
+            </div>
+            <div class="rounded-xl bg-obsidian border border-white/10 p-5 text-center">
+              <p class="font-serif text-3xl sm:text-4xl text-gold font-bold">100%</p>
+              <p class="text-[11px] uppercase tracking-widest text-offwhite/70 mt-1">Hand-Drawn Craft</p>
+            </div>
+            <div class="rounded-xl bg-obsidian border border-white/10 p-5 text-center">
+              <p class="font-serif text-3xl sm:text-4xl text-gold font-bold">6</p>
+              <p class="text-[11px] uppercase tracking-widest text-offwhite/70 mt-1">Signature Styles</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. CONTACT & FOOTER ==================== -->
+  <footer id="contact" class="bg-obsidian border-t border-white/10 pt-16 pb-10">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
+        <!-- Brand Column -->
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <svg width="32" height="32" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M84 30 C76 18, 42 18, 36 34 C30 50, 88 50, 84 74 C80 96, 40 96, 32 82" stroke="#F4F1EA" stroke-width="7" stroke-linecap="round" />
+              <path d="M32 82 L20 94 L38 89 Z" fill="#D4AF37" />
+            </svg>
+            <span class="font-serif text-xl tracking-[0.25em] font-bold text-offwhite">SKETCHIFY</span>
+          </div>
+          <p class="text-sm text-offwhite/60 leading-relaxed max-w-xs">
+            Original graphite &amp; charcoal art crafted with passion by Vaibhav Chandra. Turning your ideas and memories into timeless sketches.
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h3 class="text-xs uppercase tracking-[0.25em] text-gold font-semibold mb-4">Navigation</h3>
+          <ul class="space-y-2.5 text-sm text-offwhite/70">
+            <li><a href="#home" class="hover:text-gold transition-colors">Home</a></li>
+            <li><a href="#gallery" class="hover:text-gold transition-colors">Artwork Gallery</a></li>
+            <li><a href="#about" class="hover:text-gold transition-colors">About Vaibhav</a></li>
+            <li><a href="#request" class="hover:text-gold transition-colors">Request a Sketch</a></li>
+          </ul>
+        </div>
+
+        <!-- Direct Contact -->
+        <div>
+          <h3 class="text-xs uppercase tracking-[0.25em] text-gold font-semibold mb-4">Get in Touch</h3>
+          <p class="text-sm text-offwhite/70 mb-5">Have a custom idea or question? Message directly on WhatsApp for quick response.</p>
+          <a href="https://wa.me/919876543210?text=Hi%20Vaibhav!%20I%20saw%20SKETCHIFY%20and%20would%20love%20to%20inquire%20about%20a%20sketch."
+             target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full border border-gold/50 text-gold text-xs uppercase tracking-widest hover:bg-gold hover:text-obsidian transition-all font-medium">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.52 3.48A11.82 11.82 0 0012.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 005.72 1.46h.01c6.55 0 11.89-5.33 11.89-11.89 0-3.17-1.24-6.16-3.43-8.43z"/>
+            </svg>
+            Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-offwhite/45 gap-3">
+        <p>&copy; <span id="year"></span> SKETCHIFY by Vaibhav Chandra. All rights reserved.</p>
+        <p class="tracking-widest uppercase">Crafted with Graphite &amp; Passion</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 8. LIGHTBOX IMAGE PREVIEW MODAL ==================== -->
+  <div id="lightbox" class="hidden-modal fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true">
+    <button id="lightbox-close" aria-label="Close Preview" class="absolute top-5 right-5 sm:top-8 sm:right-8 p-2 rounded-full bg-charcoal border border-white/20 text-offwhite hover:text-gold hover:border-gold transition-colors">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <div class="max-w-4xl w-full bg-charcoal border border-gold/30 rounded-2xl overflow-hidden shadow-2xl">
+      <img id="lightbox-img" src="" alt="Artwork Preview" class="w-full max-h-[70vh] object-contain bg-obsidian">
+      <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span id="lightbox-category" class="text-[11px] uppercase tracking-[0.25em] text-gold font-medium"></span>
+          <h3 id="lightbox-title" class="font-serif text-xl sm:text-2xl text-offwhite mt-1"></h3>
+        </div>
+        <a href="#request" id="lightbox-request-btn" class="px-5 py-2.5 rounded-full bg-gold text-obsidian text-xs font-semibold uppercase tracking-widest hover:bg-gold-light text-center transition-colors">
+          Order Similar
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // Gallery Sample Artwork Data (AI-Generated Stylized Vector Artworks)
+    const makeArtSVG = (innerSvg) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750"><defs><radialGradient id="bg" cx="50%" cy="35%" r="75%"><stop offset="0%" stop-color="#222227"/><stop offset="100%" stop-color="#0A0A0B"/></radialGradient><linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F4F1EA"/><stop offset="55%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#8C6D1F"/></linearGradient></defs><rect width="600" height="750" fill="url(#bg)"/>${innerSvg}</svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    };
+    // Gallery Sample Artwork Data (Detailed Graphite Pencil-Sketch Style)
+    const artworks = [
+      {
+        title: "Shadow Shinobi",
+        category: "Anime",
+        image: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=85",
+        medium: "Fine Graphite & Cross-Hatch Sketch"
+      },
+      {
+        title: "Alpine Mist",
+        category: "Nature",
+        image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=85",
+        medium: "Detailed Charcoal Landscape Sketch"
+      },
+      {
+        title: "Midnight GT",
+        category: "Cars",
+        image: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=800&q=85",
+        medium: "Precision Graphite Automotive Study"
+      },
+      {
+        title: "Gothic Spire",
+        category: "Architecture",
+        image: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=800&q=85",
+        medium: "Architectural Ink & Pencil Sketch"
+      },
+      {
+        title: "Vintage Chronograph",
+        category: "Objects",
+        image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=85",
+        medium: "Shaded Graphite Still-Life Study"
+      },
+      {
+        title: "Celestial Wanderer",
+        category: "Custom Concepts",
+        image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=85",
+        medium: "Custom Charcoal & Graphite Concept"
+      }
+    ];
+
+    // 1. Intro Splash Screen Transition (1 second delay)
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      setTimeout(() => {
+        const intro = document.getElementById('intro-overlay');
+        if (intro) intro.classList.add('fade-out');
+      }, 1000);
+
+      renderGallery('all');
+      initScrollReveal();
+    });
+
+    // 2. Render Gallery Cards
+    const galleryGrid = document.getElementById('gallery-grid');
+
+    function renderGallery(filter) {
+      galleryGrid.innerHTML = '';
+      const filtered = filter === 'all' ? artworks : artworks.filter(item => item.category === filter);
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'art-card group relative rounded-2xl overflow-hidden bg-obsidian border border-white/10 cursor-pointer';
+        card.innerHTML = `
+          <div class="aspect-[4/5] overflow-hidden bg-graphite">
+            <img src="${item.image}"
+                 alt="${item.title}"
+                 class="art-img w-full h-full object-cover grayscale contrast-[1.45] brightness-95 group-hover:grayscale-0 group-hover:contrast-105 transition-all duration-700"
+                 onerror="this.src='https://placehold.co/600x750/1E1E22/D4AF37?text=${encodeURIComponent(item.title)}'">
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-transparent opacity-90 flex flex-col justify-end p-5">
+            <span class="text-[10px] uppercase tracking-[0.28em] text-gold font-medium">${item.category}</span>
+            <h3 class="font-serif text-xl text-offwhite mt-1">${item.title}</h3>
+            <p class="text-xs text-offwhite/60 mt-0.5">${item.medium}</p>
+          </div>
+        `;
+        card.addEventListener('click', () => openLightbox(item));
+        galleryGrid.appendChild(card);
+      });
+    }
+
+    // 3. Category Filter Buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('active', 'bg-gold', 'text-obsidian', 'border-gold');
+          b.classList.add('bg-graphite', 'text-offwhite/80', 'border-white/15');
+        });
+        btn.classList.add('active', 'bg-gold', 'text-obsidian', 'border-gold');
+        btn.classList.remove('bg-graphite', 'text-offwhite/80', 'border-white/15');
+        renderGallery(btn.getAttribute('data-filter'));
+      });
+    });
+
+    // 4. Lightbox Modal Logic
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxCategory = document.getElementById('lightbox-category');
+
+    function openLightbox(item) {
+      lightboxImg.src = item.image;
+      lightboxTitle.textContent = item.title;
+      lightboxCategory.textContent = `${item.category} • ${item.medium}`;
+      lightbox.classList.remove('hidden-modal');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add('hidden-modal');
+    }
+
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    document.getElementById('lightbox-request-btn').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // 5. Mobile Navigation Toggle
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+
+    mobileBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+      iconOpen.classList.toggle('hidden');
+      iconClose.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      });
+    });
+
+    // 6. Scroll Reveal Observer
+    function initScrollReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    // 7. Request a Sketch -> WhatsApp Integration
+    const sketchForm = document.getElementById('sketch-form');
+    const feedbackBox = document.getElementById('form-feedback');
+
+    sketchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('client-name').value.trim();
+      const contact = document.getElementById('client-contact').value.trim();
+      const category = document.getElementById('sketch-category').value;
+      const size = document.getElementById('paper-size').value;
+      const details = document.getElementById('sketch-details').value.trim();
+
+      const message =
+        `Hello Vaibhav! I would like to request a custom sketch from *SKETCHIFY*.\n\n` +
+        `*Name:* ${name}\n` +
+        `*Contact:* ${contact}\n` +
+        `*Category:* ${category}\n` +
+        `*Paper Size:* ${size}\n` +
+        `*Sketch Idea:* ${details}`;
+
+      const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+      feedbackBox.classList.remove('hidden');
+      window.open(whatsappURL, '_blank', 'noopener,noreferrer');
+    });
+  </script>
+</body>
+</html>
